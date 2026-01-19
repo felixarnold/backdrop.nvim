@@ -23,6 +23,8 @@ function M.color(group, prop)
         local hl = vim.api.nvim_get_hl(0, { name = g, link = false })
         if hl[prop] then
             return string.format("#%06x", hl[prop])
+        else
+            return nil
         end
     end
 end
@@ -52,21 +54,28 @@ function M.bo(buf, bo)
     end
 end
 
+local function get_editor_bg()
+    return M.color({ "Normal" }, "bg")
+end
+
 local transparent = nil
+local autocmd_created = false
 function M.is_transparent()
+    if not autocmd_created then
+        vim.api.nvim_create_autocmd("ColorScheme", {
+            group = vim.api.nvim_create_augroup("backdrop_util_transparent", { clear = true }),
+            callback = function()
+                transparent = nil
+            end,
+        })
+        autocmd_created = true
+    end
+
     if transparent ~= nil then
         return transparent
     end
 
-    local normal_hl = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
-    transparent = normal_hl.bg == nil
-
-    vim.api.nvim_create_autocmd("ColorScheme", {
-        group = vim.api.nvim_create_augroup("backdrop_util_transparent", { clear = true }),
-        callback = function()
-            transparent = nil
-        end,
-    })
+    transparent = get_editor_bg() == nil
 
     return transparent
 end
