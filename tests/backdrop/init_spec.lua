@@ -113,6 +113,30 @@ describe("backdrop.nvim", function()
         end)
     end)
 
+    describe("z-index handling", function()
+        it("should use the configured z-index when provided", function()
+            vim.o.termguicolors = true
+            vim.api.nvim_set_hl(0, "Normal", { fg = "#ffffff", bg = "#000000" })
+
+            local buf = vim.api.nvim_create_buf(false, true)
+            local win = vim.api.nvim_open_win(buf, false, {
+                relative = "editor",
+                width = 50,
+                height = 20,
+                row = 5,
+                col = 10,
+                style = "minimal",
+            })
+
+            local backdrop_win = backdrop.attach(win, { zindex = 45 })
+            assert.is_not_nil(backdrop_win)
+            assert.equals(45, vim.api.nvim_win_get_config(backdrop_win.winid).zindex)
+
+            backdrop.close(win)
+            vim.api.nvim_win_close(win, true)
+        end)
+    end)
+
     -- describe("shading feature", function()
     --     it("should create shading backdrop with characters", function()
     --         local buf = vim.api.nvim_create_buf(false, true)

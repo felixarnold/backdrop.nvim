@@ -18,6 +18,7 @@ local backdrops = {}
 ---@field blend? number
 ---@field disable_if_editor_transparent? boolean
 ---@field attach_on? backdrop.Config.AttachOn
+---@field zindex? number Absolute z-index for the backdrop window (default: parent z-index - 1)
 ---@field win? table Additional window options to pass to the backdrop window
 
 ---@class backdrop.Window
@@ -64,6 +65,12 @@ function M.setup(opts)
             local msg = "backdrop.nvim: bg must be a valid hex color (e.g., #ff0000)"
             vim.notify(msg, vim.log.levels.ERROR, { title = "backdrop.nvim" })
             opts.color = nil
+        end
+
+        if opts.zindex and type(opts.zindex) ~= "number" then
+            local msg = "backdrop.nvim: zindex must be a number"
+            vim.notify(msg, vim.log.levels.ERROR, { title = "backdrop.nvim" })
+            opts.zindex = nil
         end
     end
 
@@ -151,7 +158,7 @@ local function create_backdrop(parent, opts)
         modifiable = false,
     })
 
-    local zindex = (parent_config.zindex or 50) - 1
+    local zindex = opts.zindex or ((parent_config.zindex or 50) - 1)
     local winid = vim.api.nvim_open_win(bufnr, false, {
         relative = "editor",
         width = vim.o.columns,
